@@ -1,0 +1,17 @@
+# Angular dependencies
+frontend/node_modules/
+
+# Laravel dependencies
+backend/vendor/
+
+# Environment configuration
+backend/.env
+
+# Generated files
+frontend/dist/
+backend/bootstrap/cache/*.php
+
+# IDE and OS files
+.vscode/
+.idea/
+.DS_Store

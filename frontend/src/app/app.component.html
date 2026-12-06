@@ -1,0 +1,147 @@
+<main class="page">
+  <header class="topbar">
+    <div>
+      <p class="eyebrow">EDITOR WORKSPACE</p>
+      <h1>Reviewer Matching Board</h1>
+      <p class="subtitle">
+        Review pending articles and assign qualified reviewers.
+      </p>
+    </div>
+
+    <span class="status">Assignment workspace</span>
+  </header>
+
+  <p *ngIf="loading" class="loading">
+    Loading articles and reviewers...
+  </p>
+
+  <section *ngIf="!loading" class="layout">
+
+    <aside class="panel">
+      <div class="panel-heading">
+        <div>
+          <p class="eyebrow">QUEUE</p>
+          <h2>Pending articles</h2>
+        </div>
+
+        <span class="count">{{ articles.length }}</span>
+      </div>
+
+      <button
+        type="button"
+        class="article-item"
+        *ngFor="let article of articles"
+        [class.active]="selectedArticle && selectedArticle.id === article.id"
+        (click)="selectArticle(article)">
+
+        <span class="article-title">{{ article.title }}</span>
+        <span class="muted">{{ article.authorName }}</span>
+        <span class="institution">{{ article.authorUniversity }}</span>
+
+        <span
+          *ngIf="isArticleAssigned(article)"
+          class="article-assigned-label">
+          Reviewer assigned
+        </span>
+      </button>
+
+      <p *ngIf="articles.length === 0" class="muted">
+        No pending articles found.
+      </p>
+    </aside>
+
+    <section class="panel reviewer-panel" *ngIf="selectedArticle; else noArticle">
+
+      <div class="selected-article">
+        <p class="eyebrow">SELECTED ARTICLE</p>
+
+        <h2>{{ selectedArticle.title }}</h2>
+
+        <p class="muted">
+          Author: {{ selectedArticle.authorName }} ·
+          {{ selectedArticle.authorUniversity }}
+        </p>
+
+        <div
+          *ngIf="getCurrentAssignedReviewer() as assignedReviewer"
+          class="current-assignment">
+
+          <span class="assignment-label">Currently assigned reviewer</span>
+
+          <strong>{{ assignedReviewer.name }}</strong>
+
+          <span class="muted">{{ assignedReviewer.university }}</span>
+        </div>
+      </div>
+
+      <div class="panel-heading">
+        <div>
+          <p class="eyebrow">MATCHING POOL</p>
+          <h2>Available reviewers</h2>
+        </div>
+
+        <span class="count">{{ reviewers.length }}</span>
+      </div>
+
+      <div
+        *ngIf="message"
+        class="alert"
+        [class.success]="messageType === 'success'"
+        [class.error]="messageType === 'error'">
+        {{ message }}
+      </div>
+
+      <article class="reviewer-card" *ngFor="let reviewer of reviewers">
+
+        <div class="reviewer-info">
+          <h3>{{ reviewer.name }}</h3>
+
+          <p class="muted">{{ reviewer.university }}</p>
+
+          <div class="keywords">
+            <span *ngFor="let keyword of reviewer.keywords">
+              {{ keyword }}
+            </span>
+          </div>
+
+          <p *ngIf="isConflict(reviewer)" class="conflict-note">
+            Conflict of Interest - same university
+          </p>
+        </div>
+
+        <button
+          type="button"
+          class="assign-button"
+          [class.assigned-button]="isAssignedToReviewer(reviewer)"
+          [disabled]="
+            isConflict(reviewer) ||
+            assigning ||
+            isAssignedToReviewer(reviewer)
+          "
+          (click)="assignReviewer(reviewer)">
+
+          {{
+            assigningReviewerId === reviewer.id
+              ? 'Assigning...'
+              : (isAssignedToReviewer(reviewer)
+                  ? 'Assigned'
+                  : 'Assign reviewer')
+          }}
+        </button>
+
+      </article>
+
+      <p *ngIf="reviewers.length === 0" class="muted">
+        No reviewers found.
+      </p>
+
+    </section>
+
+    <ng-template #noArticle>
+      <section class="panel">
+        <h2>Select an article</h2>
+      </section>
+    </ng-template>
+
+  </section>
+</main>
